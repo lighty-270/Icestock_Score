@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Icestock Score</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <header>
+        <h1>Icestock Score</h1>
+        <button class="stats-btn" onclick="showStats()">Stats</button>
+        <button class="back-btn" id="backBtn" onclick="goHome()">Retour au menu</button>
+        <!-- Avatar Icon -->
+        <div class="user-avatar" id="userAvatar" onclick="toggleUserMenu()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+            </svg>
+        </div>
+    </header>
+
+    <!-- MENU -->
+    <div class="screen active" id="screenMenu">
+        <div class="menu-title">
+            <h2>Choisir un mode</h2>
+            <p>Sélectionnez le mode de jeu pour commencer</p>
+        </div>
+        <div class="mode-cards">
+            <div class="mode-card" onclick="showSetup('match')">
+                <h3>Match</h3>
+                <p>Deux équipes s'affrontent sur plusieurs manches. L'équipe avec le plus de points l'emporte.</p>
+            </div>
+            <div class="mode-card" onclick="showSetup('cible')">
+                <h3>Cible</h3>
+                <p>4 épreuves de précision avec 6 lancers chacune.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETUP MATCH -->
+    <div class="screen" id="screenSetupMatch">
+        <div class="setup-title">Configuration — Match</div>
+        <div class="field-group">
+            <label>Nom équipe 1</label>
+            <input type="text" id="team1Name" value="Equipe A" />
+        </div>
+        <div class="field-group">
+            <label>Nom équipe 2</label>
+            <input type="text" id="team2Name" value="Equipe B" />
+        </div>
+        <div class="field-group">
+            <label>Nombre de manches</label>
+            <input type="number" id="matchManches" value="6" min="1" max="6" />
+        </div>
+        <button class="btn-primary" onclick="startMatch()">Commencer le Match</button>
+    </div>
+
+    <!-- SETUP CIBLE -->
+    <div class="screen" id="screenSetupCible">
+        <div class="setup-title">Configuration — Cible</div>
+        <div class="field-group">
+            <label>Nom du joueur 1</label>
+            <input type="text" id="ciblePlayer1" value="Joueur 1" />
+        </div>
+        <div class="field-group">
+            <label>Nom du joueur 2 (optionnel)</label>
+            <input type="text" id="ciblePlayer2" placeholder="Joueur 2" />
+        </div>
+        <button class="btn-primary" onclick="startCible()">Commencer la partie Cible</button>
+    </div>
+
+    <!-- MATCH -->
+    <div class="screen" id="screenMatch">
+        <div class="score-header">
+            <div class="screen-title">Match</div>
+            <div class="round-indicator">Manche <span id="matchCurrentManche">1</span> / <span id="matchTotalManches">6</span></div>
+        </div>
+        <div class="manche-tracker" id="mancheTracker"></div>
+        <div class="teams-row">
+            <div class="team-card" id="team1Card">
+                <div class="team-name" id="matchTeam1Label">Equipe A</div>
+                <div class="team-score" id="matchTeam1Score">0</div>
+                <div class="team-rounds" id="matchTeam1Rounds">0 manche(s)</div>
+            </div>
+            <div class="team-card" id="team2Card">
+                <div class="team-name" id="matchTeam2Label">Equipe B</div>
+                <div class="team-score" id="matchTeam2Score">0</div>
+                <div class="team-rounds" id="matchTeam2Rounds">0 manche(s)</div>
+            </div>
+        </div>
+        <div class="manche-card">
+            <h3 id="mancheTitle">Manche 1</h3>
+            <p>Quelle equipe a marque, et combien ?</p>
+
+            <div class="scorer-section">
+                <div class="scorer-team-btns">
+                    <button class="scorer-team-btn" id="scorerBtn1" onclick="selectScorer(1)">
+                        <span id="scorerLabel1">Equipe A</span>
+                    </button>
+                    <button class="scorer-team-btn" id="scorerBtn2" onclick="selectScorer(2)">
+                        <span id="scorerLabel2">Equipe B</span>
+                    </button>
+                </div>
+
+                <div class="scorer-pts-wrap" id="scorerPtsWrap">
+                    <div class="scorer-pts-label">Points marques</div>
+                    <div class="score-btns">
+                        <button class="score-btn" onclick="selectPoints(1)">1</button>
+                        <button class="score-btn" onclick="selectPoints(2)">2</button>
+                        <button class="score-btn" onclick="selectPoints(3)">3</button>
+                        <button class="score-btn" onclick="selectPoints(4)">4</button>
+                    </div>
+                </div>
+
+                <div class="scorer-summary" id="scorerSummary">—</div>
+            </div>
+        </div>
+        <div class="actions-bar">
+            <button class="btn-reset" onclick="resetMatch()">Reinitialiser</button>
+            <button class="btn-next" id="matchNextBtn" onclick="matchNext()">Manche suivante</button>
+        </div>
+    </div>
+
+    <!-- CIBLE -->
+    <div class="screen" id="screenCible">
+        <div class="score-header">
+            <div class="screen-title">Cible</div>
+            <div class="round-indicator">Epreuve <span id="cibleCurrentManche">1</span> / 4</div>
+        </div>
+        <div class="manche-tracker" id="cibleMancheTracker"></div>
+        <div id="ciblePlayerTabs" class="player-tabs"></div>
+        <div class="cible-player-header">
+            <div class="player-name" id="cibleActivePlayerName">Joueur 1</div>
+            <div>
+                <div class="total-label">Total</div>
+                <div class="total-score" id="cibleActivePlayerTotal">0</div>
+            </div>
+        </div>
+        <div id="cibleMancheContent"></div>
+        <div class="actions-bar">
+            <button class="btn-reset" onclick="resetCible()">Réinitialiser</button>
+            <button class="btn-next" id="cibleNextBtn" onclick="cibleNext()">Epreuve suivante</button>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="screen" id="screenResults">
+        <div class="results-card" id="resultsCard"></div>
+        <table class="results-table" id="resultsTable"></table>
+        <div class="actions-bar" style="margin-top:20px">
+            <button class="btn-next" onclick="goHome()">Retour au menu</button>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="screen" id="screenStats">
+        <div class="score-header">
+            <div class="screen-title">Statistiques</div>
+            <button class="btn-danger" onclick="clearStats()">Effacer</button>
+        </div>
+
+        <div class="stats-tabs">
+            <button class="stats-tab active" id="tabMatch" onclick="switchTab('match')">Match</button>
+            <button class="stats-tab" id="tabCible" onclick="switchTab('cible')">Cible</button>
+        </div>
+
+        <div id="statsMatchContent"></div>
+        <div id="statsCibleContent" style="display:none"></div>
+
+        <div class="actions-bar" style="margin-top:24px">
+            <button class="btn-next" onclick="goHome()">Retour au menu</button>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Connexion</h2>
+                <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="votre@email.com" />
+                </div>
+                <div class="field-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" />
+                </div>
+                <div class="error-message" id="loginError"></div>
+                <button class="btn-primary" onclick="handleLogin()">Se connecter</button>
+                <div class="modal-footer">
+                    <p>Pas encore de compte ? <a href="#" onclick="switchToSignup()">S'inscrire</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNUP MODAL -->
+    <div class="modal" id="signupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Inscription</h2>
+                <button class="modal-close" onclick="closeModal('signupModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label>Email</label>
+                    <input type="email" id="signupEmail" placeholder="votre@email.com" />
+                </div>
+                <div class="field-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="signupPassword" placeholder="••••••••" />
+                </div>
+                <div class="field-group">
+                    <label>Confirmer le mot de passe</label>
+                    <input type="password" id="signupPasswordConfirm" placeholder="••••••••" />
+                </div>
+                <div class="error-message" id="signupError"></div>
+                <button class="btn-primary" onclick="handleSignup()">Créer un compte</button>
+                <div class="modal-footer">
+                    <p>Déjà un compte ? <a href="#" onclick="switchToLogin()">Se connecter</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Mon Profil</h2>
+                <button class="modal-close" onclick="closeModal('profileModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-info">
+                    <div class="profile-avatar-large">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+                        </svg>
+                    </div>
+                    <div class="profile-email" id="profileEmail">email@example.com</div>
+                </div>
+                
+                <div class="profile-stats-summary">
+                    <h3>Mes statistiques</h3>
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat-item">
+                            <div class="profile-stat-value" id="profileMatchCount">0</div>
+                            <div class="profile-stat-label">Matchs</div>
+                        </div>
+                        <div class="profile-stat-item">
+                            <div class="profile-stat-value" id="profileCibleCount">0</div>
+                            <div class="profile-stat-label">Parties Cible</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-logout" onclick="handleLogout()">Se déconnecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
